@@ -1,4 +1,5 @@
 from .contracts import CannotRelease, read
+from .planning import choose, group_trials
 from .promise import material, qualify, transfer
 from .queue import divide, relay_card
 from ..marks.service import witness
@@ -60,3 +61,22 @@ def queue(body, written, receipts, read_show):
     reviews = [inspect(item, read_show(item['run']), receipts) for item in written.values()
                if tour is None or item['tour'] == tour]
     return {'tour': tour, 'selected_notices': len(reviews), 'board': divide(reviews)}
+
+
+def auto_notice(body, seat, written, on_file):
+    """Issue the commitment supported by retest evidence, keeping the manual door."""
+    request = record(body)
+    order = label(request.get('order'), 'notice number')
+    tour = label(request.get('tour'), 'next tour group')
+    old = written.get(order)
+    if old is not None:
+        return old, {'source': 'reused', 'mode': old['mode'], 'fixed_ready': old['mode'] == 'fixed'}
+    _, trials = group_trials(on_file, seat.file.track, seat.file.setting)
+    preferred = request.get('due')
+    mode, due, basis = choose(trials, seat.clock, seat.file.deadline, preferred)
+    proposal = {'order': order, 'run': seat.file.run, 'tour': tour, 'mode': mode,
+                'due': due, 'observer': seat.file.attendant if mode == 'observed' else None}
+    promise = read(proposal)
+    qualify(promise, seat)
+    return proposal, {'source': 'retest-plan', 'mode': mode,
+                      'preferred_due': preferred, 'fixed_ready': basis is not None and basis['fixed_ready']}

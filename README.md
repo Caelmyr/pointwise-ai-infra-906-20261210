@@ -32,6 +32,17 @@ python3 -m rollcall --db "$showdir/show-book.json" log-mark examples/clock.json
 
 `serve --port 8080` 从同一个 `--db` 提供 HTTP。`GET /healthz` 检查服务，`GET /routes` 列举动作。`POST /api/<动作>` 接收与 CLI 相同的 JSON。字段见 [业务接口](docs/SPEC.md)，场次文件语义见 [设计](docs/DESIGN.md)。
 
+## 按复测自动签发接棒安排
+
+`plan-handoff` 按同一轨道及运行档逐拍重放原始观测区间，给出每拍的过门依据、停表依据、仍可观察场次和 `fixed_ready_ticks`。四分之三过门比例与至少两场可观察同时满足才允许定时承诺；未结束场次不补造结果，未启动取消不占观测时间。
+
+```sh
+python3 -m rollcall --db "$showdir/show-book.json" plan-handoff examples/blue.json
+python3 -m rollcall --db "$showdir/show-book.json" auto-notice "$doc.json"
+```
+
+`auto-notice` 输入 `order`、`run`、`tour`，可选 `due`：证据支持时签发 `fixed`，否则自动改为以本场光门观察员在岗的 `observed`，提示单仍经 `pickup`/`release` 流转，手工 `write-notice` 入口保留。
+
 ## 可选 Docker Compose
 
 ```sh

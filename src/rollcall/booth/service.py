@@ -1,6 +1,7 @@
 from ..cabinet.service import Cabinet, cabinet_status, transcript
 from ..crossings.service import compare, diagnose, evidence
-from ..handoff.service import claim, draft, find, inspect, queue
+from ..handoff.planning import plan_report
+from ..handoff.service import auto_notice, claim, draft, find, inspect, queue
 from ..marks.service import collect, cue_details, replay
 from ..show.service import backstage, current, opening, program, stage_card
 from ..trials.service import assess, folio_check
@@ -17,6 +18,7 @@ class Booth:
             'schedule': self.schedule, 'inventory': self.inventory, 'compare': self.compare,
             'folio': self.folio, 'attendant': self.attendant, 'cue': self.cue,
             'queue': self.queue, 'transcript': self.transcript,
+            'plan-handoff': self.plan_handoff, 'auto-notice': self.auto_notice,
         }
 
     def execute(self, action, body):
@@ -107,6 +109,18 @@ class Booth:
     def transcript(self, body):
         with self.cabinet.read() as sheet:
             return transcript(sheet, body.get('run'))
+
+    def plan_handoff(self, body):
+        with self.cabinet.read() as sheet:
+            return plan_report(body, sheet.trials.values())
+
+    def auto_notice(self, body):
+        with self.cabinet.edit() as sheet:
+            seat = showing(body.get('run'), sheet)
+            value, basis = auto_notice(body, seat, sheet.notices, sheet.trials.values())
+            if basis['source'] == 'retest-plan':
+                sheet.notices[value['order']] = value
+            return {'notice': inspect(value, seat, sheet.receipts), 'plan_basis': basis}
 
 
 def showing(run, sheet):
