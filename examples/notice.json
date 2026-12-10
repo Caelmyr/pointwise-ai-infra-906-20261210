@@ -1,0 +1,8 @@
+{
+  "run": "drop-1",
+  "order": "drop-1",
+  "tour": "next-group",
+  "mode": "fixed",
+  "due": 8,
+  "observer": null
+}

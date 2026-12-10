@@ -1,0 +1,4 @@
+__pycache__/
+*.latch
+show-book.json
+.git/

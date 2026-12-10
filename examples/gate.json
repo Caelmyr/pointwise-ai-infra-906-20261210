@@ -1,0 +1,7 @@
+{
+  "run": "drop-1",
+  "kind": "gate",
+  "beat": 4,
+  "note": "gate-4",
+  "source": "optical"
+}

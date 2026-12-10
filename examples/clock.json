@@ -1,0 +1,7 @@
+{
+  "run": "drop-1",
+  "kind": "clock",
+  "beat": 8,
+  "note": "clock-8",
+  "source": "main"
+}

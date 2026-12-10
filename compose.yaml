@@ -1,0 +1,10 @@
+services:
+  app:
+    build:
+      context: .
+    ports:
+      - '127.0.0.1:19200:8080'
+    volumes:
+      - show-data:/show-data
+volumes:
+  show-data:
